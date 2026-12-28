@@ -1,5 +1,6 @@
 import { Printer, Share2, Newspaper } from "lucide-react";
 import type { Issue } from "../data/issues";
+import { InstallButton } from "./InstallButton";
 
 interface MastheadProps {
   issues: Issue[];
@@ -54,7 +55,8 @@ export function Masthead({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <InstallButton />
             {shareNotice && (
               <span
                 role="status"
@@ -66,7 +68,7 @@ export function Masthead({
             <button
               type="button"
               onClick={onShare}
-              className="font-stamp inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 border-2 border-[#fcf8ee] bg-[#c92a2a] px-3 py-1.5 text-xs font-bold uppercase text-[#fcf8ee] hover:bg-[#a61e1e]"
+              className="font-stamp inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-2 border-[#fcf8ee] bg-[#c92a2a] px-3 py-1.5 text-xs font-bold uppercase text-[#fcf8ee] hover:bg-[#a61e1e]"
             >
               <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
               Share
@@ -74,7 +76,7 @@ export function Masthead({
             <button
               type="button"
               onClick={onPrint}
-              className="font-stamp inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 border-2 border-[#fcf8ee] bg-[#fcf8ee] px-3 py-1.5 text-xs font-bold uppercase text-[#181512] hover:bg-[#e6a817]"
+              className="font-stamp inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-2 border-[#fcf8ee] bg-[#fcf8ee] px-3 py-1.5 text-xs font-bold uppercase text-[#181512] hover:bg-[#e6a817]"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               Print / PDF

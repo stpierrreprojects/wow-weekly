@@ -1,4 +1,5 @@
 import { StrictMode } from "react";
+import "./lib/install"; // capture beforeinstallprompt before React mounts
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import { App } from "./App";

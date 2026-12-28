@@ -35,7 +35,7 @@ const hash = crypto
   .digest("hex")
   .slice(0, 10);
 
-const cacheName = `wow-weekly-precache-v1-${hash}`;
+const cacheName = `wow-weekly-precache-v1-1-${hash}`;
 
 const swSource = `const CACHE_NAME = ${JSON.stringify(cacheName)};
 const PRECACHE_URLS = ${JSON.stringify(assets, null, 2)};
@@ -56,7 +56,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith("wow-weekly-precache-v1-") && key !== CACHE_NAME)
+            .filter((key) => key.startsWith("wow-weekly-precache-") && key !== CACHE_NAME)
             .map((key) => caches.delete(key))
         )
       )
