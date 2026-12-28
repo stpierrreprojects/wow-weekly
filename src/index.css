@@ -1,0 +1,117 @@
+@import "@fontsource/bangers/400.css";
+@import "@fontsource/archivo-black/400.css";
+@import "@fontsource/libre-baskerville/400.css";
+@import "@fontsource/libre-baskerville/400-italic.css";
+@import "@fontsource/libre-baskerville/700.css";
+@import "@fontsource/space-mono/400.css";
+@import "@fontsource/space-mono/700.css";
+@import "tailwindcss";
+
+:root {
+  --newsprint: #f4ecd8;
+  --newsprint-deep: #e8ddc2;
+  --cream: #fcf8ee;
+  --ink: #181512;
+  --crimson: #c92a2a;
+  --mustard: #e6a817;
+  --cyan: #0b7285;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--newsprint);
+    color: var(--ink);
+    font-family: "Libre Baskerville", Georgia, serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-comic {
+  font-family: "Bangers", Impact, "Arial Black", sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.font-chunky {
+  font-family: "Archivo Black", Impact, "Arial Black", sans-serif;
+}
+
+.font-news {
+  font-family: "Libre Baskerville", Georgia, serif;
+}
+
+.font-stamp {
+  font-family: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.bg-newsprint-dots {
+  background-color: var(--newsprint);
+  background-image: radial-gradient(rgba(24, 21, 18, 0.09) 1.2px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+
+.halftone-band {
+  background-image: radial-gradient(rgba(24, 21, 18, 0.18) 1.35px, transparent 1.35px);
+  background-size: 8px 8px;
+}
+
+.ink-shadow {
+  box-shadow: 4px 4px 0 #181512;
+}
+
+.ink-shadow-sm {
+  box-shadow: 2.5px 2.5px 0 #181512;
+}
+
+.ink-shadow-lg {
+  box-shadow: 6px 6px 0 #181512;
+}
+
+.ink-btn {
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+
+.ink-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #181512;
+}
+
+@media print {
+  @page {
+    margin: 0.45in;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10pt;
+  }
+
+  .bg-newsprint-dots {
+    background-image: none !important;
+    background-color: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-grid-3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  .ink-shadow,
+  .ink-shadow-sm,
+  .ink-shadow-lg {
+    box-shadow: none !important;
+  }
+
+  article {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
