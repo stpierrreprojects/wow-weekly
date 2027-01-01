@@ -18,8 +18,5 @@
       "binding": "PUSH_DB",
       "database_name": "wow-weekly-push"
     }
-  ],
-  "triggers": {
-    "crons": ["*/15 * * * *"]
-  }
+  ]
 }
