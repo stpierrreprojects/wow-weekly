@@ -40,7 +40,7 @@ const hash = crypto
   .digest("hex")
   .slice(0, 10);
 
-const cacheName = `wow-weekly-precache-v3-${hash}`;
+const cacheName = `wow-weekly-precache-v4-${hash}`;
 
 const swSource = `const CACHE_NAME = ${JSON.stringify(cacheName)};
 const ISSUE_NUMBER = ${issueNumber};

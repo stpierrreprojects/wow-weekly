@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Bell, BellRing, X } from "lucide-react";
 import {
   isIosDevice,
   isStandaloneDisplay,
@@ -11,6 +12,32 @@ type Status = "idle" | "working" | "subscribed" | "denied" | "ios-install" | "un
 export function NotifyButton() {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen && !message) return;
+    const onPointer = (event: PointerEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+        setMessage(null);
+      }
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setMessage(null);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen, message]);
 
   useEffect(() => {
     let cancelled = false;
@@ -102,48 +129,72 @@ export function NotifyButton() {
     }
   }
 
+  const subscribed = status === "subscribed";
+  const popoverOpen = menuOpen || message !== null;
+
   return (
-    <div className="no-print mx-auto mt-6 max-w-7xl px-3 sm:px-5">
-      <div className="ink-shadow border-[3px] border-[#181512] bg-[#fcf8ee] p-4">
-        <p className="font-chunky text-sm uppercase tracking-wide text-[#181512] sm:text-base">
-          Get the next issue delivered
-        </p>
-        <p className="font-news mt-1 text-sm text-[#181512]">
-          Optional. We only ask if you tap the button.
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {status === "subscribed" ? (
+    <div ref={containerRef} className="no-print inline-flex shrink-0 sm:relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => {
+          if (subscribed) {
+            setMessage(null);
+            setMenuOpen((open) => !open);
+          } else {
+            setMenuOpen(false);
+            void subscribe();
+          }
+        }}
+        disabled={status === "working"}
+        aria-expanded={popoverOpen}
+        aria-controls={popoverOpen ? "notify-popover" : undefined}
+        title={subscribed ? "New issue notifications are on" : "Notify me of new issues"}
+        data-testid="notify-button"
+        className="font-stamp ink-btn inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-2 border-[#fcf8ee] bg-[#e6a817] px-3 py-1.5 text-xs font-bold uppercase text-[#181512] shadow-[2.5px_2.5px_0_#fcf8ee] hover:bg-[#f2bd3a] disabled:cursor-wait disabled:opacity-70"
+      >
+        {subscribed ? <BellRing className="h-3.5 w-3.5" aria-hidden="true" /> : <Bell className="h-3.5 w-3.5" aria-hidden="true" />}
+        {subscribed ? "Notifications on" : "Notify me"}
+      </button>
+
+      {popoverOpen && (
+        <div
+          id="notify-popover"
+          data-testid="notify-popover"
+          className="absolute inset-x-3 top-full mt-1 z-50 border-[3px] border-[#181512] bg-[#fcf8ee] p-3 text-left text-[#181512] shadow-[3px_3px_0_#e6a817] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72"
+        >
+          <div className="flex items-start gap-2">
+            <p role="status" className="font-news flex-1 pt-2 text-sm leading-snug">
+              {menuOpen ? "You'll get a notification when a new issue comes out." : message}
+            </p>
             <button
               type="button"
-              onClick={() => void unsubscribe()}
-              data-testid="unsubscribe-button"
-              className="font-stamp ink-btn min-h-[44px] cursor-pointer border-2 border-[#181512] bg-[#fcf8ee] px-3 py-2 text-xs font-bold uppercase"
+              onClick={() => {
+                setMenuOpen(false);
+                setMessage(null);
+                buttonRef.current?.focus();
+              }}
+              aria-label="Close notification message"
+              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center border-2 border-[#181512] bg-[#fcf8ee] text-[#181512]"
             >
-              Unsubscribe from new issues
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
-          ) : (
+          </div>
+          {menuOpen && (
             <button
               type="button"
-              onClick={() => void subscribe()}
-              disabled={status === "working"}
-              data-testid="notify-button"
-              className="font-chunky ink-shadow-sm ink-btn min-h-[48px] cursor-pointer border-[3px] border-[#181512] bg-[#e6a817] px-4 py-2 text-sm uppercase tracking-wide text-[#181512]"
+              data-testid="unsubscribe-button"
+              onClick={() => {
+                setMenuOpen(false);
+                void unsubscribe();
+              }}
+              className="font-stamp ink-btn mt-2 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center whitespace-nowrap border-2 border-[#181512] bg-[#c92a2a] px-3 py-1.5 text-xs font-bold uppercase text-[#fcf8ee]"
             >
-              🔔 Notify me of new issues
+              Turn off notifications
             </button>
           )}
         </div>
-        {status === "ios-install" && !message && (
-          <p className="font-stamp mt-2 text-xs font-bold uppercase text-[#c92a2a]">
-            On iPhone or iPad, add this app to your Home Screen first, then open it from there.
-          </p>
-        )}
-        {message && (
-          <p role="status" className="font-news mt-2 text-sm text-[#181512]">
-            {message}
-          </p>
-        )}
-      </div>
+      )}
     </div>
   );
 }

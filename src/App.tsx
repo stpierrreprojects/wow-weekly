@@ -4,7 +4,6 @@ import { Masthead } from "./components/Masthead";
 import { StoryCard } from "./components/StoryCard";
 import { FoldInBox } from "./components/FoldInBox";
 import { UpdateBanner } from "./components/UpdateBanner";
-import { NotifyButton } from "./components/NotifyButton";
 import { markIssueOpened, readOpenedIssues, readWaitingIssueNumber } from "./lib/notifications";
 
 type FilterValue = "all" | SectionId;
@@ -287,7 +286,6 @@ export function App() {
 
         {/* Interactive Back-Page Fold-In */}
         <FoldInBox key={activeIssue.number} foldIn={activeIssue.foldIn} />
-        <NotifyButton />
 
         {archive.length > 0 && (
           <section aria-labelledby="archive-heading" className="no-print ink-shadow mt-8 border-[3px] border-[#181512] bg-[#fcf8ee] p-4 sm:p-5">

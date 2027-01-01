@@ -1,6 +1,7 @@
 import { Printer, Share2, Newspaper } from "lucide-react";
 import type { Issue } from "../data/issues";
 import { InstallButton } from "./InstallButton";
+import { NotifyButton } from "./NotifyButton";
 
 interface MastheadProps {
   issues: Issue[];
@@ -24,7 +25,7 @@ export function Masthead({
   return (
     <header className="border-b-4 border-[#181512] bg-[#f4ecd8]">
       {/* Top utility strip: Issue Archive + Share / Print */}
-      <div className="no-print border-b-2 border-[#181512] bg-[#181512] text-[#fcf8ee]">
+      <div className="no-print relative z-30 border-b-2 border-[#181512] bg-[#181512] text-[#fcf8ee]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-stamp inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#e6a817]">
@@ -64,6 +65,7 @@ export function Masthead({
 
           <div className="flex flex-wrap items-center gap-2">
             <InstallButton />
+            <NotifyButton />
             {shareNotice && (
               <span
                 role="status"
