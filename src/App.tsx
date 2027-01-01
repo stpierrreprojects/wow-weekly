@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ISSUES, SECTIONS, getStoriesBySection, type SectionId } from "./data/issues";
+import { useEffect, useState } from "react";
+import { BONUS_SECTION, ISSUES, SECTIONS, getArchive, getStoriesBySection, type SectionId } from "./data/issues";
 import { Masthead } from "./components/Masthead";
 import { StoryCard } from "./components/StoryCard";
 import { FoldInBox } from "./components/FoldInBox";
@@ -12,6 +12,15 @@ export function App() {
   const [shareNotice, setShareNotice] = useState<string | null>(null);
 
   const activeIssue = ISSUES.find((i) => i.number === activeIssueNumber) ?? ISSUES[0];
+
+  useEffect(() => {
+    const title = `W.O.W. Weekly — Issue #${activeIssue.number} — Coastal NC's Finest Waste of Good Wi-Fi`;
+    document.title = title;
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", title);
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", title);
+    const description = `Issue #${activeIssue.number}: Weird, Out of This World & Wacky local stories from Wilmington, Topsail, Outer Banks, and Coastal NC.`;
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+  }, [activeIssue]);
 
   const visibleSections =
     activeFilter === "all" ? SECTIONS : SECTIONS.filter((s) => s.id === activeFilter);
@@ -40,6 +49,15 @@ export function App() {
     window.setTimeout(() => setShareNotice(null), 2600);
   }
 
+  function selectIssue(num: number) {
+    setActiveIssueNumber(num);
+    setActiveFilter("all");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  const bonusStories = activeFilter === "all" ? getStoriesBySection(activeIssue, "bonus") : [];
+  const archive = getArchive();
+
   function handlePrint() {
     window.print();
   }
@@ -49,10 +67,7 @@ export function App() {
       <Masthead
         issues={ISSUES}
         activeIssue={activeIssue}
-        onSelectIssue={(num) => {
-          setActiveIssueNumber(num);
-          setActiveFilter("all");
-        }}
+        onSelectIssue={selectIssue}
         onShare={handleShare}
         onPrint={handlePrint}
         shareNotice={shareNotice}
@@ -109,6 +124,39 @@ export function App() {
 
       {/* Main Broadsheet Grid */}
       <main className="mx-auto max-w-7xl px-3 py-6 sm:px-5 sm:py-8">
+        {activeIssue.number !== ISSUES[0].number && (
+          <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3 border-[3px] border-[#181512] bg-[#fcf8ee] p-3">
+            <p className="font-stamp text-xs font-bold uppercase">
+              From the archive: Issue #{activeIssue.number} · {activeIssue.dateLabel}
+            </p>
+            <button
+              type="button"
+              onClick={() => selectIssue(ISSUES[0].number)}
+              className="font-stamp ink-btn min-h-[44px] cursor-pointer border-2 border-[#181512] bg-[#e6a817] px-3 py-2 text-xs font-bold uppercase"
+            >
+              Back to current Issue #{ISSUES[0].number}
+            </button>
+          </div>
+        )}
+
+        {bonusStories.length > 0 && (
+          <section aria-labelledby="section-heading-bonus" className="mb-7">
+            <div className="ink-shadow mb-4 flex flex-wrap items-center justify-between gap-2 border-[3px] border-[#181512] bg-[#181512] px-3.5 py-2.5 text-[#e6a817]">
+              <h2 id="section-heading-bonus" className="font-comic text-2xl leading-none tracking-wider sm:text-3xl">
+                {BONUS_SECTION.title}
+              </h2>
+              <span className="font-stamp -rotate-2 border-2 border-[#181512] bg-[#fcf8ee] px-2 py-0.5 text-[10px] font-bold uppercase text-[#181512]">
+                {BONUS_SECTION.stamp}
+              </span>
+            </div>
+            <div className="flex flex-col gap-5">
+              {bonusStories.map((story) => (
+                <StoryCard key={story.id} story={story} section={BONUS_SECTION} />
+              ))}
+            </div>
+          </section>
+        )}
+
         <div
           className={
             activeFilter === "all"
@@ -168,6 +216,30 @@ export function App() {
 
         {/* Interactive Back-Page Fold-In */}
         <FoldInBox key={activeIssue.number} foldIn={activeIssue.foldIn} />
+
+        {archive.length > 0 && (
+          <section aria-labelledby="archive-heading" className="no-print ink-shadow mt-8 border-[3px] border-[#181512] bg-[#fcf8ee] p-4 sm:p-5">
+            <h2 id="archive-heading" className="font-comic text-3xl leading-none tracking-wider">
+              BACK ISSUES ARCHIVE
+            </h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {archive.map((issue) => (
+                <button
+                  key={issue.number}
+                  type="button"
+                  onClick={() => selectIssue(issue.number)}
+                  aria-pressed={activeIssue.number === issue.number}
+                  className="ink-shadow-sm ink-btn cursor-pointer border-2 border-[#181512] bg-[#f4ecd8] p-3 text-left hover:bg-[#e6a817]"
+                >
+                  <span className="font-chunky block text-sm uppercase">
+                    Issue #{issue.number} · {issue.dateLabel}
+                  </span>
+                  <span className="font-news mt-1 block text-sm">{issue.stories[0]?.headline}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
 
       {/* Standalone Retro Tabloid Footer (Zero EGS branding) */}
@@ -178,7 +250,7 @@ export function App() {
               W.O.W. WEEKLY · COASTAL NC&apos;S FINEST WASTE OF GOOD WI-FI
             </p>
             <p className="font-stamp mt-1 text-xs text-[#f4ecd8]/80">
-              100% independent local comedy rag. Every story links straight to the real Coastal NC
+              100% independent local comedy rag. Every story links straight to the real
               news source.
             </p>
           </div>

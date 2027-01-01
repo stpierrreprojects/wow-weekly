@@ -35,7 +35,7 @@ const hash = crypto
   .digest("hex")
   .slice(0, 10);
 
-const cacheName = `wow-weekly-precache-v1-2-${hash}`;
+const cacheName = `wow-weekly-precache-v2-${hash}`;
 
 const swSource = `const CACHE_NAME = ${JSON.stringify(cacheName)};
 const PRECACHE_URLS = ${JSON.stringify(assets, null, 2)};

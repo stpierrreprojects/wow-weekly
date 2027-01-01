@@ -147,8 +147,8 @@ def make_og() -> Image.Image:
     rx0, ry0, rx1, ry1 = W - 344, 62, W - 66, 140
     draw.rectangle((rx0 + 5, ry0 + 5, rx1 + 5, ry1 + 5), fill=INK)
     draw.rectangle((rx0, ry0, rx1, ry1), fill=CREAM, outline=INK, width=4)
-    r1 = draw.textbbox((0, 0), "ISSUE #1 · DEC '26", font=f_ear_big)
-    draw.text((rx0 + (rx1 - rx0 - (r1[2] - r1[0])) / 2, 74), "ISSUE #1 · DEC '26", font=f_ear_big, fill=INK)
+    r1 = draw.textbbox((0, 0), "ISSUE #2 · JAN '27", font=f_ear_big)
+    draw.text((rx0 + (rx1 - rx0 - (r1[2] - r1[0])) / 2, 74), "ISSUE #2 · JAN '27", font=f_ear_big, fill=INK)
     r2 = draw.textbbox((0, 0), "CAPE FEAR EDITION", font=f_ear)
     draw.text((rx0 + (rx1 - rx0 - (r2[2] - r2[0])) / 2, 106), "CAPE FEAR EDITION", font=f_ear, fill=CYAN)
 

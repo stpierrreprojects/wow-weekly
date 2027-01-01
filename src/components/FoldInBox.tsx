@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Sparkles, RotateCcw } from "lucide-react";
 import type { FoldInGag } from "../data/issues";
+import { FoldInIllustration } from "./FoldInIllustration";
 
 interface FoldInBoxProps {
   foldIn: FoldInGag;
@@ -55,6 +56,12 @@ export function FoldInBox({ foldIn }: FoldInBoxProps) {
           )}
         </button>
       </div>
+
+      {foldIn.illustration === "new-years-2027" && (
+        <div className={revealed ? "hidden print:block" : "block"}>
+          <FoldInIllustration />
+        </div>
+      )}
 
       {/* Punchline panel (always visible in print, interactive on screen) */}
       <div
