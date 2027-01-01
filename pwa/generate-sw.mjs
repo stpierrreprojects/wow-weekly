@@ -35,7 +35,7 @@ const hash = crypto
   .digest("hex")
   .slice(0, 10);
 
-const cacheName = `wow-weekly-precache-v2-${hash}`;
+const cacheName = `wow-weekly-precache-v2-1-${hash}`;
 
 const swSource = `const CACHE_NAME = ${JSON.stringify(cacheName)};
 const PRECACHE_URLS = ${JSON.stringify(assets, null, 2)};
@@ -77,7 +77,23 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put("/index.html", clone));
           return response;
         })
-        .catch(() => caches.match("/index.html", { ignoreVary: true }))
+        .catch(async () => {
+            // Cloudflare redirects /index.html to /. Serve a non-redirected
+            // response because browsers reject redirected responses for navigation.
+            const cache = await caches.open(CACHE_NAME);
+            const cached =
+              (await cache.match("/index.html", { ignoreVary: true })) ||
+              (await cache.match("/", { ignoreVary: true }));
+            if (!cached) return Response.error();
+            if (cached.redirected) {
+              return new Response(await cached.blob(), {
+                status: cached.status,
+                statusText: cached.statusText,
+                headers: cached.headers,
+              });
+            }
+            return cached;
+          })
     );
     return;
   }
