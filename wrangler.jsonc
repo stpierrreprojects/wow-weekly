@@ -1,12 +1,25 @@
+// Static assets plus /api/push routes. D1 auto-provisions on deploy (no database_id).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "wow-weekly",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "build": {
     "command": "npm run build"
   },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "PUSH_DB",
+      "database_name": "wow-weekly-push"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/15 * * * *"]
   }
 }

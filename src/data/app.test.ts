@@ -30,6 +30,7 @@ describe("issue rendering", () => {
           onShare: noop,
           onPrint: noop,
           shareNotice: null,
+          openedIssues: [1, 2],
         })
       );
       expect(masthead).toContain("ISSUE #" + issue.number);

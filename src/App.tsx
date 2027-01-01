@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BONUS_SECTION, ISSUES, SECTIONS, getArchive, getStoriesBySection, type SectionId } from "./data/issues";
 import { Masthead } from "./components/Masthead";
 import { StoryCard } from "./components/StoryCard";
 import { FoldInBox } from "./components/FoldInBox";
+import { UpdateBanner } from "./components/UpdateBanner";
+import { NotifyButton } from "./components/NotifyButton";
+import { markIssueOpened, readOpenedIssues, readWaitingIssueNumber } from "./lib/notifications";
 
 type FilterValue = "all" | SectionId;
 
@@ -10,8 +13,61 @@ export function App() {
   const [activeIssueNumber, setActiveIssueNumber] = useState<number>(ISSUES[0].number);
   const [activeFilter, setActiveFilter] = useState<FilterValue>("all");
   const [shareNotice, setShareNotice] = useState<string | null>(null);
+  const [updateReady, setUpdateReady] = useState(false);
+  const [waitingIssueNumber, setWaitingIssueNumber] = useState<number | null>(null);
+  const [openedIssues, setOpenedIssues] = useState<number[]>(() => readOpenedIssues());
+  const waitingWorker = useRef<ServiceWorker | null>(null);
+  const reloadOnControllerChange = useRef(false);
 
   const activeIssue = ISSUES.find((i) => i.number === activeIssueNumber) ?? ISSUES[0];
+
+  useEffect(() => {
+    setOpenedIssues(markIssueOpened(activeIssue.number));
+  }, [activeIssue.number]);
+
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    let cancelled = false;
+
+    async function noteWaiting(worker: ServiceWorker | null) {
+      if (!worker || !navigator.serviceWorker.controller) return;
+      waitingWorker.current = worker;
+      const issueNumber = await readWaitingIssueNumber();
+      if (!cancelled) {
+        setWaitingIssueNumber(issueNumber);
+        setUpdateReady(true);
+      }
+    }
+
+    function watch(reg: ServiceWorkerRegistration) {
+      if (reg.waiting) void noteWaiting(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", () => {
+          if (installing.state === "installed") void noteWaiting(reg.waiting ?? installing);
+        });
+      });
+    }
+
+    navigator.serviceWorker.getRegistration().then((reg) => {
+      if (reg) watch(reg);
+    });
+    const onController = () => {
+      if (reloadOnControllerChange.current) window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", onController);
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.serviceWorker.getRegistration().then((reg) => reg?.update().catch(() => {}));
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      navigator.serviceWorker.removeEventListener("controllerchange", onController);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
 
   useEffect(() => {
     const title = `W.O.W. Weekly — Issue #${activeIssue.number} — Coastal NC's Finest Waste of Good Wi-Fi`;
@@ -62,8 +118,22 @@ export function App() {
     window.print();
   }
 
+  function applyUpdate() {
+    const worker = waitingWorker.current;
+    reloadOnControllerChange.current = true;
+    if (worker) worker.postMessage({ type: "SKIP_WAITING" });
+    else window.location.reload();
+  }
+
   return (
     <div className="bg-newsprint-dots min-h-screen text-[#181512]">
+      {updateReady && (
+        <UpdateBanner
+          issueNumber={waitingIssueNumber}
+          currentIssueNumber={ISSUES[0].number}
+          onRead={applyUpdate}
+        />
+      )}
       <Masthead
         issues={ISSUES}
         activeIssue={activeIssue}
@@ -71,6 +141,7 @@ export function App() {
         onShare={handleShare}
         onPrint={handlePrint}
         shareNotice={shareNotice}
+        openedIssues={openedIssues}
       />
 
       {/* Sticky Column Filter / Quick-Jump Bar */}
@@ -216,6 +287,7 @@ export function App() {
 
         {/* Interactive Back-Page Fold-In */}
         <FoldInBox key={activeIssue.number} foldIn={activeIssue.foldIn} />
+        <NotifyButton />
 
         {archive.length > 0 && (
           <section aria-labelledby="archive-heading" className="no-print ink-shadow mt-8 border-[3px] border-[#181512] bg-[#fcf8ee] p-4 sm:p-5">
@@ -233,6 +305,11 @@ export function App() {
                 >
                   <span className="font-chunky block text-sm uppercase">
                     Issue #{issue.number} · {issue.dateLabel}
+                    {!openedIssues.includes(issue.number) && (
+                      <span className="ml-2 inline-block -rotate-3 border border-[#181512] bg-[#c92a2a] px-1 text-[10px] text-[#fcf8ee]">
+                        NEW
+                      </span>
+                    )}
                   </span>
                   <span className="font-news mt-1 block text-sm">{issue.stories[0]?.headline}</span>
                 </button>

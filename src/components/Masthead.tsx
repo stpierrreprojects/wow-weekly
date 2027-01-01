@@ -9,6 +9,7 @@ interface MastheadProps {
   onShare: () => void;
   onPrint: () => void;
   shareNotice: string | null;
+  openedIssues: number[];
 }
 
 export function Masthead({
@@ -18,6 +19,7 @@ export function Masthead({
   onShare,
   onPrint,
   shareNotice,
+  openedIssues,
 }: MastheadProps) {
   return (
     <header className="border-b-4 border-[#181512] bg-[#f4ecd8]">
@@ -46,6 +48,11 @@ export function Masthead({
                     }
                   >
                     #{issue.number} · {issue.dateLabel}
+                    {!openedIssues.includes(issue.number) && issue.number !== activeIssue.number && (
+                      <span className="ml-1 inline-block -rotate-3 border border-[#181512] bg-[#c92a2a] px-1 text-[10px] text-[#fcf8ee]">
+                        NEW
+                      </span>
+                    )}
                   </button>
                 );
               })}
